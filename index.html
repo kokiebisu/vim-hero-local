@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vim Hero (Local)</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <h1>Vim Hero <span class="local-tag">local</span></h1>
+        <ol id="lesson-list"></ol>
+      </aside>
+      <main id="main">
+        <header id="lesson-header">
+          <h2 id="lesson-title"></h2>
+          <p id="lesson-instructions"></p>
+          <div id="lesson-hint"></div>
+        </header>
+        <div id="editor"></div>
+        <footer id="lesson-footer">
+          <button id="reset-btn">Reset</button>
+          <button id="check-btn">Check</button>
+          <span id="status"></span>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
