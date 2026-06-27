@@ -1,281 +1,1629 @@
-// Each lesson has a starting buffer with a "bug", instructions on which Vim
-// commands to use, and a target buffer the editor content is compared against
-// to detect completion. Whitespace at the very start/end is trimmed before
-// comparing so trailing newlines don't cause false negatives.
+// Each lesson teaches a small set of Vim keybinds. Every keybind gets 3
+// independent challenges: a starting buffer with a "bug" and a goal-only
+// description (no command names — you're expected to recall the right
+// keybind yourself), plus a target buffer the editor content is compared
+// against to detect completion. `solution` is the canonical optimal
+// keystroke sequence; it is never shown up front — only used afterwards to
+// score how efficiently you solved the challenge. Whitespace at the very
+// start/end is trimmed before comparing so trailing newlines don't cause
+// false negatives.
+
+import { pluginLessons } from "./plugin-data.js";
+
+const step = (key, instructions, solution, start, target) => ({
+  key,
+  instructions,
+  solution,
+  start,
+  target,
+});
 
 export const lessons = [
   {
     id: "basic-motion",
     title: "1. Basic motion: h j k l",
-    instructions:
-      'Move the cursor with h (left), j (down), k (up), l (right) — no arrow keys. Delete the word "OOPS" on line 3 using x to remove each character, then fix the rest of this lesson the same way.',
-    hint: "Commands: h j k l, x",
-    start: `const greeting = "hello";
-const name = "world";
-const oops = "OOPS";
-console.log(greeting, name);`,
-    target: `const greeting = "hello";
-const name = "world";
-const oops = "";
-console.log(greeting, name);`,
+    steps: [
+      step(
+        "h",
+        "There's a junk character buried in the middle of this line — get rid of it.",
+        "l, h, x",
+        `let aXb = 1;`,
+        `let ab = 1;`,
+      ),
+      step(
+        "h",
+        "A stray character sits just before this point on the line — remove it.",
+        "h, x",
+        `let cYd = 2;`,
+        `let cd = 2;`,
+      ),
+      step(
+        "h",
+        "Two junk letters are stuck together in the middle of this line — clear them both.",
+        "l, h, h, x, x",
+        `let eZZf = 3;`,
+        `let ef = 3;`,
+      ),
+
+      step(
+        "j",
+        "Line 2 below has a stray character in it — fix it.",
+        "j, x",
+        `let a = 1;\nlet bX = 2;`,
+        `let a = 1;\nlet b = 2;`,
+      ),
+      step(
+        "j",
+        "The junk is two lines down — clean it up.",
+        "j, j, x",
+        `let a = 1;\nlet b = 2;\nlet cY = 3;`,
+        `let a = 1;\nlet b = 2;\nlet c = 3;`,
+      ),
+      step(
+        "j",
+        "There's junk on the line beneath you — take care of it.",
+        "j, x",
+        `let a = 1;\nlet bZ = 2;`,
+        `let a = 1;\nlet b = 2;`,
+      ),
+
+      step(
+        "k",
+        "The first line has a stray character. Explore further down first, then come back up to fix it.",
+        "j, k, x",
+        `let aX = 1;\nlet b = 2;`,
+        `let a = 1;\nlet b = 2;`,
+      ),
+      step(
+        "k",
+        "There's junk on the middle line. Go down past it first, then come back up to deal with it.",
+        "j, k, x",
+        `let a = 1;\nlet bY = 2;\nlet c = 3;`,
+        `let a = 1;\nlet b = 2;\nlet c = 3;`,
+      ),
+      step(
+        "k",
+        "The top line has junk. Head toward the bottom of the file first, then make your way back up to fix it.",
+        "j, j, k, k, x",
+        `let aZ = 1;\nlet b = 2;\nlet c = 3;`,
+        `let a = 1;\nlet b = 2;\nlet c = 3;`,
+      ),
+
+      step(
+        "l",
+        "There's a stray character partway through this line — reach it and remove it.",
+        "l, x",
+        `let aX = 1;`,
+        `let a = 1;`,
+      ),
+      step(
+        "l",
+        "A junk character is several spots into this line — track it down and delete it.",
+        "l, x",
+        `const valueY = 1;`,
+        `const value = 1;`,
+      ),
+      step(
+        "l",
+        "Two junk characters are sitting side by side mid-line — clear them out.",
+        "l, x, x",
+        `const abZZcd = 1;`,
+        `const abcd = 1;`,
+      ),
+
+      step(
+        "x",
+        "Junk sits right at the very start of the line — remove it.",
+        "x",
+        `Xlet a = 1;`,
+        `let a = 1;`,
+      ),
+      step(
+        "x",
+        "Two junk characters are stacked at the very start — remove them both.",
+        "x, x",
+        `XYlet b = 2;`,
+        `let b = 2;`,
+      ),
+      step(
+        "x",
+        "Three junk characters lead off this line — strip them all away.",
+        "x, x, x",
+        `XYZlet c = 3;`,
+        `let c = 3;`,
+      ),
+    ],
   },
   {
     id: "word-motion",
     title: "2. Word motion: w b e",
-    instructions:
-      'Use w to jump forward by word and b to jump backward. Delete the stray word "totally" using dw (you will meet dw properly in the next lesson, but try jumping to it with w first).',
-    hint: "Commands: w, b, e, dw",
-    start: `function add(a, b) {
-  return a + totally b;
-}`,
-    target: `function add(a, b) {
-  return a + b;
-}`,
+    steps: [
+      step(
+        "w",
+        "A stray character is prepended to a variable name — navigate to it word by word and remove it.",
+        "w, x",
+        `let Xresult = 1;`,
+        `let result = 1;`,
+      ),
+      step(
+        "w",
+        "A stray character is stuck to the front of a value — jump forward by words to reach it and delete it.",
+        "w, w, w, x",
+        `const b = X10;`,
+        `const b = 10;`,
+      ),
+      step(
+        "w",
+        "A stray character appears before an argument name — hop word by word to reach it and remove it.",
+        "w, w, w, w, w, x",
+        `function run(a, Xb) {}`,
+        `function run(a, b) {}`,
+      ),
+
+      step(
+        "b",
+        "A stray character leads the variable name — jump to the equals sign, then step back one word to remove it.",
+        "w, w, b, x",
+        `const Xa = 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "b",
+        "A stray character is stuck to a token in the middle — navigate past it to the operator, then backtrack one word to remove it.",
+        "w, w, w, w, b, x",
+        `let result = Xvalue + 1;`,
+        `let result = value + 1;`,
+      ),
+      step(
+        "b",
+        "A stray character is prepended to a return value — step forward to the operator after it, then backtrack one word to remove it.",
+        "w, w, b, x",
+        `return Xfoo + bar;`,
+        `return foo + bar;`,
+      ),
+
+      step(
+        "e",
+        "A stray character is appended to the first keyword — jump to the end of that word to land right on it.",
+        "e, x",
+        `constX a = 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "e",
+        "A stray character has been tacked onto the end of a variable name — hop by word-ends to reach it.",
+        "e, e, x",
+        `let valueX = 1;`,
+        `let value = 1;`,
+      ),
+      step(
+        "e",
+        "A stray character trails a function argument — reach it by jumping through word-ends.",
+        "e, e, e, e, x",
+        `function run(aX) {}`,
+        `function run(a) {}`,
+      ),
+    ],
   },
   {
     id: "line-motion",
     title: "3. Line motion: 0 ^ $",
-    instructions:
-      "Use $ to jump to the end of a line and 0 to jump to the very start. Delete the trailing \";;\" at the end of line 2 by moving to end of line and using x twice (or x once if you land right before it).",
-    hint: "Commands: 0, ^, $, x",
-    start: `const a = 1;
-const b = 2;;
-const c = a + b;`,
-    target: `const a = 1;
-const b = 2;
-const c = a + b;`,
+    steps: [
+      step(
+        "0",
+        "Junk sits at the very front of this line — clear it.",
+        "0, x",
+        `Xconst a = 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "0",
+        "Two junk characters lead off this line — remove them.",
+        "0, x, x",
+        `XYconst b = 2;`,
+        `const b = 2;`,
+      ),
+      step(
+        "0",
+        "Three stray characters are at the very start — strip them away.",
+        "0, x, x, x",
+        `ZZZconst c = 3;`,
+        `const c = 3;`,
+      ),
+
+      step(
+        "^",
+        "After the leading whitespace, there's a junk character — remove it without disturbing the indentation.",
+        "^, x",
+        `   Xconst a = 1;`,
+        `   const a = 1;`,
+      ),
+      step(
+        "^",
+        "A stray character follows this line's indentation — delete it, leaving the spacing intact.",
+        "^, x",
+        `  Yconst b = 2;`,
+        `  const b = 2;`,
+      ),
+      step(
+        "^",
+        "Right after the leading spaces sits a junk character — clear it out.",
+        "^, x",
+        `    Zconst c = 3;`,
+        `    const c = 3;`,
+      ),
+
+      step(
+        "$",
+        "This line has trailing junk — clean it off the end.",
+        "$, x",
+        `const a = 1;X`,
+        `const a = 1;`,
+      ),
+      step(
+        "$",
+        "Two stray characters trail off the end of this line — remove them.",
+        "$, x, x",
+        `const b = 2;YZ`,
+        `const b = 2;`,
+      ),
+      step(
+        "$",
+        "Three junk characters are tacked onto the end — strip them away.",
+        "$, x, x, x",
+        `const c = 3;ZZZ`,
+        `const c = 3;`,
+      ),
+    ],
   },
   {
     id: "file-motion",
     title: "4. File motion: gg G",
-    instructions:
-      'Use gg to jump to the first line of the file and G to jump to the last line. Delete the word "BROKEN" on the last line.',
-    hint: "Commands: gg, G, dw",
-    start: `// app entry point
-function main() {
-  return "ok";
-}
-BROKEN`,
-    target: `// app entry point
-function main() {
-  return "ok";
-}
-`,
+    steps: [
+      step(
+        "gg",
+        "The very first line of this file has a junk character on it — fix it.",
+        "gg, x",
+        `Xconst a = 1;\nconst b = 2;`,
+        `const a = 1;\nconst b = 2;`,
+      ),
+      step(
+        "gg",
+        "A stray character hides at the very top — explore the bottom of the file first, then jump back to remove it.",
+        "G, gg, x",
+        `Xlet a = 1;\nlet b = 2;\nlet c = 3;`,
+        `let a = 1;\nlet b = 2;\nlet c = 3;`,
+      ),
+      step(
+        "gg",
+        "A stray character is buried in the first line — jump to the top of the file, then navigate to it and remove it.",
+        "gg, w, x",
+        `const Xa = 1;\nconst b = 2;\nconst c = 3;`,
+        `const a = 1;\nconst b = 2;\nconst c = 3;`,
+      ),
+
+      step(
+        "G",
+        "The very last line of this file has a junk character on it — jump there and clean it up.",
+        "G, x",
+        `const a = 1;\nconst b = 2;\nXconst c = 3;`,
+        `const a = 1;\nconst b = 2;\nconst c = 3;`,
+      ),
+      step(
+        "G",
+        "Two stray characters sit at the start of the final line — jump to the bottom and clear them both.",
+        "G, x, x",
+        `const a = 1;\nconst b = 2;\nXYconst c = 3;`,
+        `const a = 1;\nconst b = 2;\nconst c = 3;`,
+      ),
+      step(
+        "G",
+        "A stray character is buried within the last line — jump to the bottom, then navigate to remove it.",
+        "G, w, w, w, x",
+        `const a = 1;\nconst b = 2;\nconst c = Xvalue;`,
+        `const a = 1;\nconst b = 2;\nconst c = value;`,
+      ),
+    ],
   },
   {
     id: "insert-mode",
     title: "5. Insert mode: i a I A o O",
-    instructions:
-      'Enter insert mode with i (before cursor), a (after cursor), I (start of line), A (end of line), o (new line below), O (new line above). Fix this code: add a missing semicolon at the end of line 1 with A, and insert the word "second " before "thing" on line 2 with i.',
-    hint: "Commands: i, a, I, A, o, O, Esc",
-    start: `const first = "thing"
-const x = "thing";`,
-    target: `const first = "thing";
-const x = "second thing";`,
+    steps: [
+      step(
+        "i",
+        "Line 2 is missing a variable name in the declaration — fill in the gap with 'b'.",
+        "i, Esc",
+        `const a = 1;\nconst  = 2;`,
+        `const a = 1;\nconst b = 2;`,
+      ),
+      step(
+        "i",
+        "This string is missing its opening quote — add it back.",
+        "i, Esc",
+        `const msg = hello";`,
+        `const msg = "hello";`,
+      ),
+      step(
+        "i",
+        "A variable name is missing from this declaration — fill in 'x'.",
+        "i, Esc",
+        `const  = 1;`,
+        `const x = 1;`,
+      ),
+
+      step(
+        "a",
+        "This variable name is incomplete — finish it off.",
+        "e, a, Esc",
+        `const na = 1;`,
+        `const name = 1;`,
+      ),
+      step(
+        "a",
+        "This variable name got cut short — complete it.",
+        "e, a, Esc",
+        `const val = 1;`,
+        `const value = 1;`,
+      ),
+      step(
+        "a",
+        "This statement is missing its closing punctuation right after the number.",
+        "a, Esc",
+        `const four = 4`,
+        `const four = 4;`,
+      ),
+
+      step(
+        "I",
+        "This line is missing a keyword at the very start — add it.",
+        "I, Esc",
+        `x = 1;`,
+        `let x = 1;`,
+      ),
+      step(
+        "I",
+        "Mark the start of this line as a comment.",
+        "I, Esc",
+        `const y = 2;`,
+        `// const y = 2;`,
+      ),
+      step(
+        "I",
+        "This line is missing a keyword before the variable name — add it at the very front.",
+        "I, Esc",
+        `z = 3;`,
+        `const z = 3;`,
+      ),
+
+      step(
+        "A",
+        "This statement is missing its closing punctuation at the end.",
+        "A, Esc",
+        `const a = 1`,
+        `const a = 1;`,
+      ),
+      step(
+        "A",
+        "Add a trailing note to the end of this line.",
+        "A, Esc",
+        `const b = 2;`,
+        `const b = 2; // done`,
+      ),
+      step(
+        "A",
+        "This line is missing something at the very end to close it off.",
+        "A, Esc",
+        `function f() {`,
+        `function f() {}`,
+      ),
+
+      step(
+        "o",
+        "A second statement is missing below this one — add it on a new line beneath.",
+        "o, Esc",
+        `const a = 1;`,
+        `const a = 1;\nconst b = 2;`,
+      ),
+      step(
+        "o",
+        "The function body is empty — add the missing line inside it.",
+        "o, Esc",
+        `function f() {\n}`,
+        "function f() {\nreturn 1;\n}",
+      ),
+      step(
+        "o",
+        "Add a debug line right after this statement.",
+        "o, Esc",
+        `const x = 1;`,
+        `const x = 1;\nconsole.log(x);`,
+      ),
+
+      step(
+        "O",
+        "A comment explaining this line is missing right above it.",
+        "O, Esc",
+        `const a = 1;`,
+        `// setup\nconst a = 1;`,
+      ),
+      step(
+        "O",
+        "A variable declaration is missing just above this return statement.",
+        "O, Esc",
+        `return total;`,
+        `let total = 0;\nreturn total;`,
+      ),
+      step(
+        "O",
+        "An import line is missing right above where it's used.",
+        "O, Esc",
+        `const app = init();`,
+        `import init from "./init";\nconst app = init();`,
+      ),
+    ],
   },
   {
     id: "delete-operator",
     title: "6. Delete operator: x dd dw d$",
-    instructions:
-      "Delete an entire line with dd, delete to end of word with dw, delete to end of line with d$. There is a duplicate line below — delete one of the two identical `const y = 2;` lines using dd.",
-    hint: "Commands: x, dd, dw, d$",
-    start: `const x = 1;
-const y = 2;
-const y = 2;
-const z = 3;`,
-    target: `const x = 1;
-const y = 2;
-const z = 3;`,
+    steps: [
+      step(
+        "x",
+        "A single stray character has snuck into this declaration.",
+        "x",
+        `const aX = 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "x",
+        "Two junk characters have snuck into this declaration.",
+        "x, x",
+        `const bYZ = 2;`,
+        `const b = 2;`,
+      ),
+      step(
+        "x",
+        "Three junk characters have snuck into this declaration.",
+        "x, x, x",
+        `const cQRS = 3;`,
+        `const c = 3;`,
+      ),
+
+      step(
+        "dd",
+        "This line is an exact duplicate of the one above — get rid of one copy.",
+        "dd",
+        `const a = 1;\nconst a = 1;\nconst b = 2;`,
+        `const a = 1;\nconst b = 2;`,
+      ),
+      step(
+        "dd",
+        "A leftover debug line doesn't belong here — remove the entire line.",
+        "dd",
+        `const x = 1;\nconsole.log("debug");\nconst y = 2;`,
+        `const x = 1;\nconst y = 2;`,
+      ),
+      step(
+        "dd",
+        "Two unwanted lines need to go entirely.",
+        "dd, dd",
+        `JUNK1\nJUNK2\nconst a = 1;`,
+        `const a = 1;`,
+      ),
+
+      step(
+        "dw",
+        "A word has been dropped into the middle of this line — take it out.",
+        "dw",
+        `const a = JUNK 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "dw",
+        "An unwanted word is sitting where a number should be.",
+        "dw",
+        `let total = BAD 5;`,
+        `let total = 5;`,
+      ),
+      step(
+        "dw",
+        "Two stray words don't belong in this function call.",
+        "dw, dw",
+        `run FOO BAR now();`,
+        `run now();`,
+      ),
+
+      step(
+        "d$",
+        "Everything after the semicolon on this line is garbage — clear it out.",
+        "d$",
+        `const a = 1; extra junk here`,
+        `const a = 1;`,
+      ),
+      step(
+        "d$",
+        "A trailing comment needs to go, along with everything else after the code.",
+        "d$",
+        `const b = 2; // remove this`,
+        `const b = 2;`,
+      ),
+      step(
+        "d$",
+        "Strip away all the leftover text after the semicolon.",
+        "d$",
+        `const c = 3; leftover text`,
+        `const c = 3;`,
+      ),
+    ],
   },
   {
     id: "change-operator",
     title: "7. Change operator: cw cc C",
-    instructions:
-      'Change replaces text and drops you into insert mode. Use cw to change the wrong variable name "lenght" to "length".',
-    hint: "Commands: cw, cc, C",
-    start: `function size(arr) {
-  return arr.lenght;
-}`,
-    target: `function size(arr) {
-  return arr.length;
-}`,
+    steps: [
+      step(
+        "cw",
+        "This variable name has a typo — fix it.",
+        "cw",
+        `const nam = 1;`,
+        `const name = 1;`,
+      ),
+      step(
+        "cw",
+        "This value is wrong — replace it with the correct one.",
+        "cw",
+        `let count = wrong;`,
+        `let count = 0;`,
+      ),
+      step(
+        "cw",
+        "This keyword is misspelled — correct it.",
+        "cw",
+        `functoin run() {}`,
+        `function run() {}`,
+      ),
+
+      step(
+        "cc",
+        "This entire line is garbage — replace its contents completely.",
+        "cc",
+        `this line is garbage`,
+        `const a = 1;`,
+      ),
+      step(
+        "cc",
+        "This broken line needs to be rewritten from scratch.",
+        "cc",
+        `???`,
+        `return total;`,
+      ),
+      step(
+        "cc",
+        "Swap out this whole line for the corrected statement.",
+        "cc",
+        `old stuff here`,
+        `console.log("ready");`,
+      ),
+
+      step(
+        "C",
+        "Everything after the value on this line is junk — replace the rest of the line.",
+        "C",
+        `const a = 1; junk junk junk`,
+        `const a = 1;`,
+      ),
+      step(
+        "C",
+        "From right after the variable name onward, this line is broken — fix the remainder.",
+        "C",
+        `let total= broken stuff`,
+        `let total= 0;`,
+      ),
+      step(
+        "C",
+        "The tail end of this line is garbage — rewrite it.",
+        "C",
+        `return value extra stuff`,
+        `return value;`,
+      ),
+    ],
   },
   {
     id: "yank-paste",
     title: "8. Yank & paste: yy p P",
-    instructions:
-      'We need a new line just like line 1, but for "z". With cursor on line 1, yank it with yy, paste a copy below with p, then change "x" to "z" on the new line with cw.',
-    hint: "Commands: yy, p, P, cw",
-    start: `const x = 1;
-const y = 2;`,
-    target: `const x = 1;
-const z = 1;
-const y = 2;`,
+    steps: [
+      step(
+        "yy",
+        "Duplicate this line, placing the copy directly below it.",
+        "yy, p",
+        `const a = 1;`,
+        `const a = 1;\nconst a = 1;`,
+      ),
+      step(
+        "yy",
+        "Make a copy of this header line right beneath it.",
+        "yy, p",
+        `// header`,
+        `// header\n// header`,
+      ),
+      step(
+        "yy",
+        "Duplicate line 2 directly below itself.",
+        "j, yy, p",
+        `const a = 1;\nconst b = 2;`,
+        `const a = 1;\nconst b = 2;\nconst b = 2;`,
+      ),
+
+      step(
+        "p",
+        "Duplicate this line below itself, then fix the variable name on the new copy.",
+        "yy, p, cw",
+        `const x = 1;`,
+        `const x = 1;\nconst y = 1;`,
+      ),
+      step(
+        "p",
+        "This function call should run twice in a row — duplicate it directly below.",
+        "yy, p",
+        `header();`,
+        `header();\nheader();`,
+      ),
+      step(
+        "p",
+        "Add a second call right after this one, identical to it.",
+        "yy, p",
+        `setup();`,
+        `setup();\nsetup();`,
+      ),
+
+      step(
+        "P",
+        "Duplicate this line, placing the copy directly above it.",
+        "yy, P",
+        `const a = 1;`,
+        `const a = 1;\nconst a = 1;`,
+      ),
+      step(
+        "P",
+        "Insert a duplicate of this line right before it.",
+        "yy, P",
+        `footer();`,
+        `footer();\nfooter();`,
+      ),
+      step(
+        "P",
+        "Add a copy of this line above itself.",
+        "yy, P",
+        `init();`,
+        `init();\ninit();`,
+      ),
+    ],
   },
   {
     id: "visual-mode",
     title: "9. Visual mode: v V",
-    instructions:
-      'Select text with v (character-wise) or V (line-wise), then act on the selection, e.g. d to delete. Select the word "DEBUG " (including trailing space) with v and delete it.',
-    hint: "Commands: v, V, d, y",
-    start: `function calc(x) {
-  return DEBUG x * 2;
-}`,
-    target: `function calc(x) {
-  return x * 2;
-}`,
+    steps: [
+      step(
+        "v",
+        "A stray word has been inserted into this declaration — select and remove it.",
+        "v, d",
+        `const a = JUNK 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "v",
+        "Three junk characters are stuck mid-word — select and clear them.",
+        "v, d",
+        `let bXYZ = 2;`,
+        `let b = 2;`,
+      ),
+      step(
+        "v",
+        "An old leftover word (with its trailing space) needs to be selected and removed.",
+        "v, d",
+        `let value = OLD ready;`,
+        `let value = ready;`,
+      ),
+
+      step(
+        "V",
+        "An entire junk line sits above the real code — select it whole and remove it.",
+        "V, d",
+        `JUNK LINE\nconst a = 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "V",
+        "A debug line in the middle doesn't belong — select the whole line and delete it.",
+        "V, d",
+        `const a = 1;\nconsole.log("debug");\nconst b = 2;`,
+        `const a = 1;\nconst b = 2;`,
+      ),
+      step(
+        "V",
+        "Two junk lines at the top need to be selected together and removed.",
+        "V, j, d",
+        `JUNK1\nJUNK2\nconst a = 1;`,
+        `const a = 1;`,
+      ),
+    ],
   },
   {
     id: "text-objects",
-    title: "10. Text objects: diw daw di\" ci(",
-    instructions:
-      'Text objects let operators act on logical chunks. Use ci" to change the contents inside the quotes from "wrold" to "world".',
-    hint: 'Commands: diw, daw, di", ci(, da(',
-    start: `const message = "wrold";`,
-    target: `const message = "world";`,
+    title: '10. Text objects: diw daw di" ci(',
+    steps: [
+      step(
+        "diw",
+        "A stray word is sitting where a number should go — clear out just that word.",
+        "diw",
+        `const a = JUNK 1;`,
+        `const a =  1;`,
+      ),
+      step(
+        "diw",
+        "Replace the wrong word here with nothing, keeping the surrounding punctuation intact.",
+        "diw",
+        `let total = BAD;`,
+        `let total = ;`,
+      ),
+      step(
+        "diw",
+        "Clear out the junk word inside these parentheses, keeping the parens themselves.",
+        "diw",
+        `run(JUNK);`,
+        `run();`,
+      ),
+
+      step(
+        "daw",
+        "A stray word — and the space next to it — needs to disappear completely.",
+        "daw",
+        `const a = JUNK 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "daw",
+        "Remove the wrong word entirely, including its trailing space.",
+        "daw",
+        `let total = BAD value;`,
+        `let total = value;`,
+      ),
+      step(
+        "daw",
+        "Cleanly remove the junk word and its space from inside the parentheses.",
+        "daw",
+        `run(JUNK extra);`,
+        `run(extra);`,
+      ),
+
+      step(
+        'di"',
+        "This quoted string has a typo — clear its contents and retype it correctly.",
+        'di", i',
+        `const msg = "wrnog";`,
+        `const msg = "world";`,
+      ),
+      step(
+        'di"',
+        "This name inside the quotes is misspelled — fix the text inside them.",
+        'di", i',
+        `const name = "Jhon";`,
+        `const name = "John";`,
+      ),
+      step(
+        'di"',
+        "The quoted path is wrong — replace just the text inside the quotes.",
+        'di", i',
+        `const path = "wrong";`,
+        `const path = "right";`,
+      ),
+
+      step(
+        "ci(",
+        "The arguments inside these parentheses are wrong — replace them entirely.",
+        "ci(",
+        `sum(1, BAD, 3);`,
+        `sum(1, 2, 3);`,
+      ),
+      step(
+        "ci(",
+        "This function call has the wrong arguments — fix what's inside the parens.",
+        "ci(",
+        `total(WRONG);`,
+        `total(10, 20);`,
+      ),
+      step(
+        "ci(",
+        "One of the arguments inside the parens is a placeholder — replace the whole argument list.",
+        "ci(",
+        `run(a, b, ???);`,
+        `run(a, b, c);`,
+      ),
+    ],
   },
   {
     id: "search",
     title: "11. Search: / n N",
-    instructions:
-      'Search forward with /pattern then Enter, repeat with n, reverse with N. Search for "TODO" and delete that whole line with dd once you land on it.',
-    hint: "Commands: /pattern Enter, n, N, dd",
-    start: `const config = {};
-// TODO: remove this debug line
-const ready = true;`,
-    target: `const config = {};
-const ready = true;`,
+    steps: [
+      step(
+        "/",
+        "Somewhere in this file is a leftover TODO comment — find it and remove the whole line.",
+        "/TODO, dd",
+        `const a = 1;\n// TODO fix\nconst b = 2;`,
+        `const a = 1;\nconst b = 2;`,
+      ),
+      step(
+        "/",
+        "A placeholder value is hiding somewhere in this file — find it and fix it.",
+        "/BUG, cw",
+        `const value = BUG;`,
+        `const value = 0;`,
+      ),
+      step(
+        "/",
+        "An unwanted word is hiding in this line — find it and remove it.",
+        "/junk, dw",
+        `keep this junk text`,
+        `keep this text`,
+      ),
+
+      step(
+        "n",
+        "There are two matches for the same junk character on this line — find the second one and remove it.",
+        "/X, n, x",
+        `Xfoo Xbar`,
+        `Xfoo bar`,
+      ),
+      step(
+        "n",
+        "The same placeholder appears twice — find the second one and fix it.",
+        "/BAD, n, cw",
+        `BAD a; BAD b;`,
+        `BAD a; good b;`,
+      ),
+      step(
+        "n",
+        "The same junk line appears more than once — find the right occurrence and remove it.",
+        "/JUNK, n, dd",
+        `keep\nJUNK\nkeep\nJUNK\nkeep`,
+        `keep\nJUNK\nkeep\nkeep`,
+      ),
+
+      step(
+        "N",
+        "After locating both matches, step back to the earlier one and fix it.",
+        "/X, n, N, x",
+        `Xfoo Xbar`,
+        `foo Xbar`,
+      ),
+      step(
+        "N",
+        "After reaching the last match, go back to an earlier one and fix it instead.",
+        "/BAD, n, N, cw",
+        `BAD a; BAD b; BAD c;`,
+        `BAD a; good b; BAD c;`,
+      ),
+      step(
+        "N",
+        "Step backward through the matches to find the right one to remove.",
+        "/JUNK, n, N, dd",
+        `keep\nJUNK\nkeep\nJUNK\nkeep`,
+        `keep\nkeep\nJUNK\nkeep`,
+      ),
+    ],
   },
   {
     id: "undo-repeat",
     title: "12. Undo & repeat: u Ctrl-r .",
-    instructions:
-      'Undo with u, redo with Ctrl-r, repeat the last change with . (dot). Delete all three "XXX " prefixes below using dw on the first one, then . on the next two.',
-    hint: "Commands: u, Ctrl-r, .",
-    start: `const a = XXX 1;
-const b = XXX 2;
-const c = XXX 3;`,
-    target: `const a = 1;
-const b = 2;
-const c = 3;`,
+    steps: [
+      step(
+        "u",
+        "Try deleting this line, then bring it right back.",
+        "dd, u",
+        `const a = 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "u",
+        "Make a small edit to this line, then undo it completely.",
+        "x, u",
+        `const b = 2;`,
+        `const b = 2;`,
+      ),
+      step(
+        "u",
+        "Delete a word here, then restore it.",
+        "dw, u",
+        `const c = 3;`,
+        `const c = 3;`,
+      ),
+
+      step(
+        "Ctrl-r",
+        "Delete this line, undo it, then bring the deletion back.",
+        "dd, u, Ctrl-r",
+        `DELETE ME\nconst a = 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "Ctrl-r",
+        "Undo a change, then reapply it.",
+        "dw, u, Ctrl-r",
+        `JUNK const b = 2;`,
+        `const b = 2;`,
+      ),
+      step(
+        "Ctrl-r",
+        "Undo your fix, then redo it.",
+        "x, u, Ctrl-r",
+        `Xconst c = 3;`,
+        `const c = 3;`,
+      ),
+
+      step(
+        ".",
+        "A junk prefix appears at the start of both lines — fix the first one, then repeat the exact same fix on the second.",
+        "dw, .",
+        `XXX a = 1;\nXXX b = 2;`,
+        ` a = 1;\n b = 2;`,
+      ),
+      step(
+        ".",
+        "The same typo appears on both lines — fix the first, then apply the identical fix to the second.",
+        "cw, .",
+        `BAD one;\nBAD two;`,
+        `ok one;\nok two;`,
+      ),
+      step(
+        ".",
+        "Two duplicate junk lines need to go — clear the first, then repeat for the second.",
+        "dd, .",
+        `JUNK\nJUNK\nconst a = 1;`,
+        `const a = 1;`,
+      ),
+    ],
   },
   {
     id: "counts",
     title: "13. Counts with operators: 3dw, 2dd",
-    instructions:
-      'Prefix a motion or operator with a number to repeat it. Put the cursor on "foo" and delete 3 words at once with d3w (or 3dw) to remove "foo bar baz ".',
-    hint: "Commands: d3w, 3dw, 2dd, 5x",
-    start: `const a = foo bar baz qux;`,
-    target: `const a = qux;`,
+    steps: [
+      step(
+        "3dw",
+        "Three words in a row need to disappear from this declaration.",
+        "3dw",
+        `const a = one two three four;`,
+        `const a = four;`,
+      ),
+      step(
+        "3dw",
+        "Three consecutive junk words sit between two words that should stay.",
+        "3dw",
+        `keep foo bar baz keep`,
+        `keep keep`,
+      ),
+      step(
+        "3dw",
+        "Three stray words are stuck between the function name and its call.",
+        "3dw",
+        `run alpha beta gamma now();`,
+        `run now();`,
+      ),
+
+      step(
+        "2dd",
+        "The first two lines are both junk — clear them in one motion.",
+        "2dd",
+        `JUNK1\nJUNK2\nconst a = 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "2dd",
+        "Two debug lines in the middle need to go together.",
+        "2dd",
+        `const a = 1;\nDEBUG\nDEBUG2\nconst b = 2;`,
+        `const a = 1;\nconst b = 2;`,
+      ),
+      step(
+        "2dd",
+        "The last two lines are junk — remove them together.",
+        "2dd",
+        `const a = 1;\nJUNK1\nJUNK2`,
+        `const a = 1;`,
+      ),
+
+      step(
+        "5x",
+        "Five junk characters lead off this line — clear them all in one motion.",
+        "5x",
+        `XXXXXconst a = 1;`,
+        `const a = 1;`,
+      ),
+      step(
+        "5x",
+        "A five-digit number needs to be cleared out entirely.",
+        "5x",
+        `const b = 12345;`,
+        `const b = ;`,
+      ),
+      step(
+        "5x",
+        "Five stray letters are stuck to the front of this line.",
+        "5x",
+        `ABCDEconst c = 3;`,
+        `const c = 3;`,
+      ),
+    ],
   },
   {
     id: "macros",
     title: "14. Macros: q, @, @@",
-    instructions:
-      'Record a macro into register a with qa, perform the edit, stop with q, then replay it with @a. From line 1, record: A;<Esc>j, stop recording, then play the macro twice with @a to add the missing ";" to lines 2 and 3.',
-    hint: "Commands: qa ... q, @a, @@, 2@a",
-    start: `const a = 1
-const b = 2
-const c = 3`,
-    target: `const a = 1;
-const b = 2;
-const c = 3;`,
+    steps: [
+      step(
+        "q",
+        "Fix the first line, recording your exact steps as you go (don't replay yet).",
+        "qa ... q",
+        `const a = 1\nconst b = 2`,
+        `const a = 1;\nconst b = 2`,
+      ),
+      step(
+        "q",
+        "Record yourself removing the junk word from this line, then stop.",
+        "qa, dw, q",
+        `JUNK a = 1;\nJUNK b = 2;`,
+        ` a = 1;\nJUNK b = 2;`,
+      ),
+      step(
+        "q",
+        "Record yourself fixing this one stray character, then stop recording.",
+        "qa, x, q",
+        `Xa = 1;`,
+        `a = 1;`,
+      ),
+
+      step(
+        "@",
+        "Record the fix for line 1, then play it back once to fix line 2 automatically.",
+        "qa, q, @a",
+        `const a = 1;\nconst b = 2`,
+        `const a = 1;\nconst b = 2;`,
+      ),
+      step(
+        "@",
+        "Record removing the junk word, then play that recording back on the next line.",
+        "qa, dw, q, @a",
+        `JUNK a;\nJUNK b;`,
+        ` a;\n b;`,
+      ),
+      step(
+        "@",
+        "Record the single-character fix, then play it back on the next line.",
+        "qa, x, q, @a",
+        `Xa;\nXb;`,
+        `a;\nb;`,
+      ),
+
+      step(
+        "@@",
+        "Record and apply the fix once, then repeat that exact same action for the remaining line.",
+        "qa, q, @a, @@",
+        `const a = 1\nconst b = 2\nconst c = 3`,
+        `const a = 1;\nconst b = 2;\nconst c = 3;`,
+      ),
+      step(
+        "@@",
+        "After applying the recorded fix once, repeat it for the next junk line.",
+        "@a, @@",
+        `JUNK a;\nJUNK b;\nJUNK c;`,
+        ` a;\n b;\n c;`,
+      ),
+      step(
+        "@@",
+        "Apply the recorded fix, then repeat it across the rest of the lines.",
+        "@a, @@",
+        `Xa;\nXb;\nXc;\nXd;`,
+        `a;\nb;\nc;\nd;`,
+      ),
+    ],
   },
   {
     id: "marks",
     title: "15. Marks & jumps: m, `, '",
-    instructions:
-      'Set a mark with m{letter}, then jump back to it with `{letter} (exact position) or \'{letter} (start of its line). Set mark a on line 1, jump to the bottom with G, then jump back with `a and fix the broken string.',
-    hint: "Commands: ma, `a, 'a, G, gg",
-    start: `const target = "fix me here";
-const a = 1;
-const b = 2;
-const c = 3;`,
-    target: `const target = "fixed";
-const a = 1;
-const b = 2;
-const c = 3;`,
+    steps: [
+      step(
+        "m",
+        "Mark your place here, look elsewhere, then come straight back to fix this exact spot.",
+        "ma, `a",
+        `let a = 1;\nlet bug = "BAD";`,
+        `let a = 1;\nlet bug = "OK";`,
+      ),
+      step(
+        "m",
+        "Mark this spot, glance away, then return to deal with the junk.",
+        "ma, `a",
+        `keep\nJUNK`,
+        `keep\n`,
+      ),
+      step(
+        "m",
+        "Mark where the fix is needed before wandering off to check something else.",
+        "ma, `a",
+        `const target = "fix me";`,
+        `const target = "fixed";`,
+      ),
+
+      step(
+        "`",
+        "Mark this exact spot, head to the bottom of the file, then jump straight back here to fix it.",
+        "ma, G, `a",
+        `const target = "fix me";\nconst a = 1;`,
+        `const target = "fixed";\nconst a = 1;`,
+      ),
+      step(
+        "`",
+        "Mark the exact cursor position, explore the rest of the file, then return precisely to fix it.",
+        "ma, gg, G, `a",
+        `const bug = "BAD";\nconst a = 1;\nconst b = 2;`,
+        `const bug = "OK";\nconst a = 1;\nconst b = 2;`,
+      ),
+      step(
+        "`",
+        "Mark this spot precisely, move far away, then return to fix the exact gap.",
+        "ma, G, `a",
+        `let x = JUNK;\nlet y = 2;`,
+        `let x = ;\nlet y = 2;`,
+      ),
+
+      step(
+        "'",
+        "Mark this line, wander off, then return to the start of that same line to fix it.",
+        "ma, G, 'a",
+        `const bug = "BAD";\nconst a = 1;`,
+        `const bug = "OK";\nconst a = 1;`,
+      ),
+      step(
+        "'",
+        "Mark this line's position, explore elsewhere, then jump back to its start.",
+        "ma, gg, 'a",
+        `const a = 1;\nconst bug = "BAD";`,
+        `const a = 1;\nconst bug = "OK";`,
+      ),
+      step(
+        "'",
+        "Mark, look around, then return to the beginning of this line to fix it.",
+        "ma, G, 'a",
+        `JUNK keep this;`,
+        ` keep this;`,
+      ),
+    ],
   },
   {
     id: "text-objects-2",
     title: "16. More text objects: ib, is, ip",
-    instructions:
-      "Text objects also work for blocks/brackets (ib or i(), sentences (is), and paragraphs (ip). With the cursor anywhere inside the parentheses below, use cib to replace everything between ( and ) with the fixed arguments.",
-    hint: "Commands: cib, ci(, dab, dip",
-    start: `sum(1, 2, WRONG);`,
-    target: `sum(1, 2, 3);`,
+    steps: [
+      step(
+        "ib",
+        "An argument inside these parentheses is a placeholder — replace everything inside them.",
+        "cib",
+        `total(1, BAD, 3);`,
+        `total(1, 2, 3);`,
+      ),
+      step(
+        "ib",
+        "The contents inside these brackets need to be cleared out entirely.",
+        "dib",
+        `arr[BAD];`,
+        `arr[];`,
+      ),
+      step(
+        "ib",
+        "Everything inside these braces is wrong — fix the whole block's contents.",
+        "cib",
+        `{ BAD }`,
+        `{ ok }`,
+      ),
+
+      step(
+        "is",
+        "One sentence in this paragraph doesn't belong — remove just that sentence.",
+        "dis",
+        `Keep this. Bad sentence here. Keep this too.`,
+        `Keep this.  Keep this too.`,
+      ),
+      step(
+        "is",
+        "One sentence here is wrong — rewrite just that sentence, leaving its neighbors alone.",
+        "cis",
+        `Good start. WRONG SENTENCE. Good end.`,
+        `Good start. Fixed sentence. Good end.`,
+      ),
+      step(
+        "is",
+        "A junk sentence is mixed in with good ones — remove only that sentence.",
+        "dis",
+        `Intro here. Junk sentence to remove. Outro here.`,
+        `Intro here.  Outro here.`,
+      ),
+
+      step(
+        "ip",
+        "An entire paragraph here doesn't belong — remove it completely, blank line and all.",
+        "dap",
+        `Keep this.\n\nJunk paragraph here.\n\nKeep this too.`,
+        `Keep this.\n\nKeep this too.`,
+      ),
+      step(
+        "ip",
+        "This whole paragraph is wrong — rewrite its contents.",
+        "cip",
+        `This paragraph is wrong and needs fixing.`,
+        `This paragraph is correct now.`,
+      ),
+      step(
+        "ip",
+        "The middle paragraph here is junk — delete it entirely.",
+        "dap",
+        `First paragraph.\n\nSecond paragraph junk.\n\nThird paragraph.`,
+        `First paragraph.\n\nThird paragraph.`,
+      ),
+    ],
   },
   {
     id: "visual-block",
     title: "17. Visual block mode: Ctrl-v",
-    instructions:
-      'Visual block mode selects a rectangular column across lines. Use Ctrl-v, move down 2 lines (j j) while staying in column 1, press I, type "// ", then Esc to apply the comment prefix to all 3 lines at once.',
-    hint: "Commands: Ctrl-v, I, A, Esc",
-    start: `line one
-line two
-line three`,
-    target: `// line one
-// line two
-// line three`,
+    steps: [
+      step(
+        "Ctrl-v + I",
+        "Comment out all three of these lines at once by adding the same prefix to each.",
+        "Ctrl-v, I, Esc",
+        `one\ntwo\nthree`,
+        `// one\n// two\n// three`,
+      ),
+      step(
+        "Ctrl-v + I",
+        "Add the same prefix to the start of every line here, all in one motion.",
+        "Ctrl-v, I, Esc",
+        `red\nblue`,
+        `> red\n> blue`,
+      ),
+      step(
+        "Ctrl-v + I",
+        "Turn these lines into a list by prefixing each one identically.",
+        "Ctrl-v, I, Esc",
+        `apple\nbanana\ncherry`,
+        `- apple\n- banana\n- cherry`,
+      ),
+
+      step(
+        "Ctrl-v + A",
+        "Every one of these lines is missing the same punctuation at the end — fix them all at once.",
+        "$, Ctrl-v, A, Esc",
+        `const a = 1\nconst b = 2`,
+        `const a = 1;\nconst b = 2;`,
+      ),
+      step(
+        "Ctrl-v + A",
+        "Append the same character to the end of every line here, in one motion.",
+        "$, Ctrl-v, A, Esc",
+        `one\ntwo\nthree`,
+        `one,\ntwo,\nthree,`,
+      ),
+      step(
+        "Ctrl-v + A",
+        "Add the same trailing text to every line at once.",
+        "$, Ctrl-v, A, Esc",
+        `step1\nstep2`,
+        `step1 done\nstep2 done`,
+      ),
+
+      step(
+        "Ctrl-v + d",
+        "Every line here has the same junk character glued to its front — strip it from all of them at once.",
+        "Ctrl-v, d",
+        `Xone\nXtwo\nXthree`,
+        `one\ntwo\nthree`,
+      ),
+      step(
+        "Ctrl-v + d",
+        "The same junk symbol leads off every line — remove it from all lines in one motion.",
+        "Ctrl-v, d",
+        `#a = 1;\n#b = 2;`,
+        `a = 1;\nb = 2;`,
+      ),
+      step(
+        "Ctrl-v + d",
+        "Every line shares the same unwanted prefix character — clear it from all of them together.",
+        "Ctrl-v, d",
+        `!red\n!blue\n!green`,
+        `red\nblue\ngreen`,
+      ),
+    ],
   },
   {
     id: "substitute",
     title: "18. Substitute: :s and :%s",
-    instructions:
-      'Use the ex command :s/old/new/g to replace on one line, or :%s/old/new/g to replace across the whole file. Run :%s/foo/bar/g to rename every "foo" to "bar".',
-    hint: "Commands: :s/old/new/g, :%s/old/new/g",
-    start: `let foo = 1;
-let foo2 = 2;
-console.log(foo);`,
-    target: `let bar = 1;
-let bar2 = 2;
-console.log(bar);`,
+    steps: [
+      step(
+        ":s",
+        "The first occurrence of this word on the line needs to change — leave any later ones alone.",
+        ":s/old/new/",
+        `old code old`,
+        `new code old`,
+      ),
+      step(
+        ":s",
+        "Only the first occurrence on this line should change.",
+        ":s/bad/good/",
+        `bad start, bad end`,
+        `good start, bad end`,
+      ),
+      step(
+        ":s",
+        "Fix just the first match on this line, not the rest.",
+        ":s/foo/bar/",
+        `foo and foo again`,
+        `bar and foo again`,
+      ),
+
+      step(
+        ":s/g",
+        "Every occurrence of this word on the line needs to change.",
+        ":s/old/new/g",
+        `old code old`,
+        `new code new`,
+      ),
+      step(
+        ":s/g",
+        "Every occurrence on this line should change, not just the first.",
+        ":s/bad/good/g",
+        `bad start, bad end`,
+        `good start, good end`,
+      ),
+      step(
+        ":s/g",
+        "Replace every match on this single line.",
+        ":s/foo/bar/g",
+        `foo and foo again`,
+        `bar and bar again`,
+      ),
+
+      step(
+        ":%s/g",
+        "Rename every occurrence of this word across the entire file.",
+        ":%s/foo/bar/g",
+        `let foo = 1;\nlet foo2 = 2;\nconsole.log(foo);`,
+        `let bar = 1;\nlet bar2 = 2;\nconsole.log(bar);`,
+      ),
+      step(
+        ":%s/g",
+        "Replace every occurrence across the whole file, not just one line.",
+        ":%s/cat/dog/g",
+        `let cat = 1;\nlet cat2 = 2;`,
+        `let dog = 1;\nlet dog2 = 2;`,
+      ),
+      step(
+        ":%s/g",
+        "Every occurrence of this letter across all lines needs to change.",
+        ":%s/x/y/g",
+        `let x = 1;\nlet x2 = 2;\nlet x3 = 3;`,
+        `let y = 1;\nlet y2 = 2;\nlet y3 = 3;`,
+      ),
+    ],
   },
   {
     id: "replace-mode",
     title: "19. Replace mode: R",
-    instructions:
-      'Replace mode overtypes characters instead of inserting them. Position the cursor on the first "A" and use R to enter replace mode, type BBBBB to overwrite all five characters, then Esc.',
-    hint: "Commands: R, Esc",
-    start: `const code = "AAAAA";`,
-    target: `const code = "BBBBB";`,
+    steps: [
+      step(
+        "R",
+        "This string is full of junk characters — overwrite them all with the correct value.",
+        "R, Esc",
+        `const code = "AAAAA";`,
+        `const code = "12345";`,
+      ),
+      step(
+        "R",
+        "This PIN is wrong — overwrite every digit with the correct one.",
+        "R, Esc",
+        `let pin = "0000";`,
+        `let pin = "9999";`,
+      ),
+      step(
+        "R",
+        "These junk characters need to be overwritten in place with the right text.",
+        "R, Esc",
+        `let status = "XX";`,
+        `let status = "ok";`,
+      ),
+    ],
   },
   {
     id: "increment-decrement",
     title: "20. Increment/decrement: Ctrl-a, Ctrl-x",
-    instructions:
-      "Ctrl-a increments the number under (or after) the cursor; Ctrl-x decrements it. Fix the version number with Ctrl-a and the retry count with Ctrl-x.",
-    hint: "Commands: Ctrl-a, Ctrl-x",
-    start: `const version = 1;
-const retries = 5;`,
-    target: `const version = 2;
-const retries = 4;`,
+    steps: [
+      step(
+        "Ctrl-a",
+        "This version number is one behind — bump it up.",
+        "Ctrl-a",
+        `const version = 1;`,
+        `const version = 2;`,
+      ),
+      step(
+        "Ctrl-a",
+        "This count needs to jump up by five in one go.",
+        "5 Ctrl-a",
+        `const count = 10;`,
+        `const count = 15;`,
+      ),
+      step(
+        "Ctrl-a",
+        "This page number is off by one — bump it up.",
+        "Ctrl-a",
+        `let page = 0;`,
+        `let page = 1;`,
+      ),
+
+      step(
+        "Ctrl-x",
+        "This retry count is one too high — bring it down.",
+        "Ctrl-x",
+        `const retries = 5;`,
+        `const retries = 4;`,
+      ),
+      step(
+        "Ctrl-x",
+        "This stock number needs to drop by ten in one go.",
+        "10 Ctrl-x",
+        `const stock = 50;`,
+        `const stock = 40;`,
+      ),
+      step(
+        "Ctrl-x",
+        "This life count is one too many — bring it down.",
+        "Ctrl-x",
+        `let lives = 3;`,
+        `let lives = 2;`,
+      ),
+    ],
   },
   {
     id: "registers",
-    title: "21. Registers: \"ayy, \"ap, Ctrl-r in insert mode",
-    instructions:
-      'Named registers let you yank/paste without overwriting the default register. Visually select "keep" on line 1 and yank it into register a with "ay. Then on line 2, use ciw to change "old", and while in insert mode press Ctrl-r a to paste register a\'s contents before pressing Esc.',
-    hint: 'Commands: "ay, "ap, ciw, Ctrl-r a (in insert mode)',
-    start: `const a = "keep";
-const b = "old";`,
-    target: `const a = "keep";
-const b = "keep";`,
+    title: '21. Registers: "ayy, "ap, Ctrl-r in insert mode',
+    steps: [
+      step(
+        '"a',
+        "Grab the good value from line 1 and use it to overwrite the stale one on line 2.",
+        'v"ay, ciw, "ap',
+        `const a = "keep";\nconst b = "old";`,
+        `const a = "keep";\nconst b = "keep";`,
+      ),
+      step(
+        '"a',
+        "Capture this value and paste it over the stale one elsewhere.",
+        'v"ay, ciw, "ap',
+        `const shared = "base";\nconst copy = "stale";`,
+        `const shared = "base";\nconst copy = "base";`,
+      ),
+      step(
+        '"a',
+        "Capture this whole line and place a copy of it where the placeholder is.",
+        '"ayy, "ap',
+        `template line\nplaceholder`,
+        `template line\ntemplate line`,
+      ),
+
+      step(
+        "Ctrl-r (insert)",
+        "Capture the good value, then pull it in while you're typing the fix on the next line.",
+        'v"ay, ciw, Ctrl-r a',
+        `const a = "base";\nconst b = "old";`,
+        `const a = "base";\nconst b = "base";`,
+      ),
+      step(
+        "Ctrl-r (insert)",
+        "While filling in this empty value, pull in the matching text from the line above without leaving insert mode.",
+        "Ctrl-r a",
+        `const x = "shared";\nconst y = "";`,
+        `const x = "shared";\nconst y = "shared";`,
+      ),
+      step(
+        "Ctrl-r (insert)",
+        "Replace this placeholder by pulling in the captured text while still typing.",
+        "Ctrl-r a",
+        `const tmpl = "value";\nconst out = "???";`,
+        `const tmpl = "value";\nconst out = "value";`,
+      ),
+    ],
   },
   {
     id: "indent-join",
     title: "22. Indent & join: >>, <<, J, gJ",
-    instructions:
-      'Indent a line with >>, unindent with <<, join the next line onto this one with J (adds a space) or gJ (no space). Indent line 2 with >> so it sits inside the function body, then join the last two lines with gJ so there is no space before the semicolon.',
-    hint: "Commands: >>, <<, J, gJ",
-    start: `function f() {
-return 1;
-}
-const x = 1
-;`,
-    target: `function f() {
-  return 1;
-}
-const x = 1;`,
+    steps: [
+      step(
+        ">>",
+        "This line needs to sit one level deeper, matching the block it's inside.",
+        ">>",
+        `function f() {\nreturn 1;\n}`,
+        `function f() {\n  return 1;\n}`,
+      ),
+      step(
+        ">>",
+        "This line is missing its indentation inside the block.",
+        ">>",
+        `if (true) {\nconsole.log(1);\n}`,
+        `if (true) {\n  console.log(1);\n}`,
+      ),
+      step(
+        ">>",
+        "Push this line in one level to match its surroundings.",
+        ">>",
+        `{\nvalue: 1,\n}`,
+        `{\n  value: 1,\n}`,
+      ),
+
+      step(
+        "<<",
+        "This line has one extra level of indentation — bring it back in line.",
+        "<<",
+        `function f() {\n    return 1;\n}`,
+        `function f() {\n  return 1;\n}`,
+      ),
+      step(
+        "<<",
+        "This line is indented too far — pull it back to match the block.",
+        "<<",
+        `if (true) {\n      console.log(1);\n}`,
+        `if (true) {\n  console.log(1);\n}`,
+      ),
+      step(
+        "<<",
+        "This line has crept in too far — bring it back one level.",
+        "<<",
+        `{\n      value: 1,\n}`,
+        `{\n  value: 1,\n}`,
+      ),
+
+      step(
+        "J",
+        "These two lines should really be one sentence, with a space between them.",
+        "J",
+        `Hello\nworld.`,
+        `Hello world.`,
+      ),
+      step(
+        "J",
+        "Merge these two lines into a single sentence.",
+        "J",
+        `Good\nmorning.`,
+        `Good morning.`,
+      ),
+      step(
+        "J",
+        "Combine these two lines, with a space joining them.",
+        "J",
+        `Top\nbottom.`,
+        `Top bottom.`,
+      ),
+
+      step(
+        "gJ",
+        "These two lines should be joined with no space at all between them.",
+        "gJ",
+        `const x = 1\n;`,
+        `const x = 1;`,
+      ),
+      step(
+        "gJ",
+        "Merge these two lines together with nothing in between.",
+        "gJ",
+        `value\n_suffix`,
+        `value_suffix`,
+      ),
+      step(
+        "gJ",
+        "Combine these two lines into one, with zero space at the seam.",
+        "gJ",
+        `foo\nbar`,
+        `foobar`,
+      ),
+    ],
   },
+  ...pluginLessons,
 ];
