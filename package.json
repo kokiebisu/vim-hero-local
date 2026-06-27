@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "generate": "node scripts/generate-plugin-lessons.js",
+    "install-tutor": "node scripts/install-tutor.js",
+    "setup": "npm run generate && npm run install-tutor"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.2",
